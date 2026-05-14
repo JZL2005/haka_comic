@@ -9,9 +9,10 @@ import 'package:haka_comic/views/search/item.dart';
 import 'package:provider/provider.dart';
 
 class HotSearchWords extends StatefulWidget {
-  const HotSearchWords({super.key, required this.isRouteAnimationCompleted});
+  const HotSearchWords({super.key, required this.isRouteAnimationCompleted, required this.isLocal});
 
   final bool isRouteAnimationCompleted;
+  final bool isLocal;
 
   @override
   State<HotSearchWords> createState() => _HotSearchWordsState();
@@ -60,7 +61,8 @@ class _HotSearchWordsState extends State<HotSearchWords> with RequestMixin {
                       title: e,
                       onTap: () {
                         context.read<SearchProvider>().add(e);
-                        context.push('/search_comics?keyword=$e');
+                        final kw = Uri.encodeComponent(e);
+                        context.push('/search_comics?keyword=$kw&isLocal=${widget.isLocal}');
                       },
                     ),
                   )

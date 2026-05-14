@@ -26,7 +26,7 @@ class ProxyHttpOverrides extends HttpOverrides {
     final client = super.createHttpClient(context);
     client.findProxy = (_) => _proxyString;
     // 桌面端使用自签证书代理时可能需要放开校验，可按需启用：
-    // client.badCertificateCallback = (_, __, ___) => true;
+    client.badCertificateCallback = (_, __, ___) => true;
     return client;
   }
 }

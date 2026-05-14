@@ -47,3 +47,10 @@ app.*.map.json
 *.jks
 .appdata/
 .claude/
+
+# FVM Version Cache
+.fvm/
+.fvmrc
+
+#file size limit
+assets/book.db

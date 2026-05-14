@@ -19,7 +19,9 @@ class _SearchState extends State<Search> {
 
   @override
   Widget build(BuildContext context) {
-    final List<String> history = context.watch<SearchProvider>().history;
+    final searchProvider = context.watch<SearchProvider>();
+    final List<String> history = searchProvider.history;
+    final bool isLocal = searchProvider.isLocal;
     return RouteAwarePageWrapper(
       builder: (context, completed) {
         return Scaffold(
@@ -44,10 +46,24 @@ class _SearchState extends State<Search> {
               onSubmitted: (value) {
                 if (value.isNotEmpty) {
                   context.read<SearchProvider>().add(value);
-                  context.push('/search_comics?keyword=$value');
+                  final kw = Uri.encodeComponent(value);
+                  context.push('/search_comics?keyword=$kw&isLocal=$isLocal');
                 }
               },
             ),
+            actions: [
+              Row(
+                children: [
+                  const Text('Local', style: TextStyle(fontSize: 12)),
+                  Switch(
+                    value: isLocal,
+                    onChanged: (val) {
+                      context.read<SearchProvider>().isLocal = val;
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
           body: Padding(
             padding: const EdgeInsets.all(10.0),
@@ -55,8 +71,8 @@ class _SearchState extends State<Search> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: history.isEmpty ? 0 : 20,
               children: [
-                const SearchHistory(),
-                HotSearchWords(isRouteAnimationCompleted: completed),
+                SearchHistory(isLocal: isLocal),
+                HotSearchWords(isRouteAnimationCompleted: completed, isLocal: isLocal),
               ],
             ),
           ),

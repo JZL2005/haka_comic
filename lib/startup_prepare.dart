@@ -8,6 +8,7 @@ import 'package:haka_comic/database/images_helper.dart';
 import 'package:haka_comic/database/local_favorites_helper.dart';
 import 'package:haka_comic/database/read_record_helper.dart';
 import 'package:haka_comic/database/tag_block_helper.dart';
+import 'package:haka_comic/database/tag_search_helper.dart';
 import 'package:haka_comic/database/word_block_helper.dart';
 import 'package:haka_comic/network/desktop_proxy_coordinator.dart';
 import 'package:haka_comic/rust/frb_generated.dart';
@@ -43,6 +44,7 @@ class StartupPrepare {
       WordBlockHelper().initialize(),
       DownloadTaskHelper().initialize(),
       LocalFavoritesHelper().initialize(),
+      TagSearchHelper().initialize(),
       if (isAndroid) FlutterDisplayMode.setHighRefreshRate(),
       startDesktop(),
       Log.initialize(),

@@ -4,6 +4,7 @@ import 'package:haka_comic/config/app_config.dart';
 import 'package:haka_comic/mixin/pagination.dart';
 import 'package:haka_comic/providers/block_provider.dart';
 import 'package:haka_comic/providers/search_provider.dart';
+import 'package:haka_comic/database/tag_search_helper.dart';
 import 'package:haka_comic/network/http.dart';
 import 'package:haka_comic/network/models.dart';
 import 'package:haka_comic/router/aware_page_wrapper.dart';
@@ -18,9 +19,10 @@ import 'package:haka_comic/widgets/error_page.dart';
 import 'package:provider/provider.dart';
 
 class SearchComics extends StatefulWidget {
-  const SearchComics({super.key, required this.keyword});
+  const SearchComics({super.key, required this.keyword, this.isLocal = false});
 
   final String keyword;
+  final bool isLocal;
 
   @override
   State<SearchComics> createState() => _SearchComicsState();
@@ -29,8 +31,22 @@ class SearchComics extends StatefulWidget {
 class _SearchComicsState extends State<SearchComics>
     with RequestMixin, PaginationMixin {
   final _searchController = TextEditingController();
+  bool _isLocal = false;
 
-  late final _handler = searchComics.useRequest(
+  Future<SearchResponse> _fetchData(SearchPayload payload) async {
+    Log.i('_fetchData', 'isLocal=$_isLocal, keyword=${payload.keyword}');
+    if (_isLocal) {
+      return TagSearchHelper().searchLocalComics(
+        keyword: payload.keyword,
+        page: payload.page,
+        sort: payload.sort,
+      );
+    } else {
+      return searchComics(payload);
+    }
+  }
+
+  late final _handler = _fetchData.useRequest(
     defaultParams: SearchPayload(
       keyword: widget.keyword,
       page: _page,
@@ -67,9 +83,12 @@ class _SearchComicsState extends State<SearchComics>
 
   @override
   void initState() {
-    super.initState();
-
     _searchController.text = widget.keyword;
+    _isLocal = widget.isLocal;
+    super.initState();
+    if (_isLocal) {
+      TagSearchHelper().checkLoadNextDayData();
+    }
   }
 
   Future<void> _onPageChange(int page) async {
@@ -118,12 +137,58 @@ class _SearchComicsState extends State<SearchComics>
               },
             ),
             actions: [
+              Row(
+                children: [
+                  const Text('Local', style: TextStyle(fontSize: 12)),
+                  Switch(
+                    value: _isLocal,
+                    onChanged: (val) {
+                      setState(() {
+                        _isLocal = val;
+                        _page = 1;
+                      });
+                      if (val) {
+                        TagSearchHelper().checkLoadNextDayData();
+                      }
+                      context.read<SearchProvider>().isLocal = val;
+                      _handler.mutate(SearchResponse.empty);
+                      _handler.run(
+                        SearchPayload(keyword: _searchController.text, page: 1, sort: _sortType),
+                      );
+                    },
+                  ),
+                ],
+              ),
               IconButton(
                 tooltip: '排序',
                 icon: const Icon(Icons.sort),
                 onPressed: _buildSortTypeSelector,
               ),
             ],
+            bottom: !_isLocal
+                ? null
+                : PreferredSize(
+                    preferredSize: const Size.fromHeight(24.0),
+                    child: ValueListenableBuilder<String>(
+                      valueListenable: TagSearchHelper().updateStatus,
+                      builder: (context, status, child) {
+                        if (status.isEmpty) return const SizedBox.shrink();
+                        return Container(
+                          width: double.infinity,
+                          color: Theme.of(context).colorScheme.secondaryContainer,
+                          padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 16.0),
+                          child: Text(
+                            status,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Theme.of(context).colorScheme.onSecondaryContainer,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
           body: switch (_handler.state) {
             RequestState(:final data) when data != null => CommonTMIList(

@@ -102,8 +102,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/settings', builder: (_, _) => const Settings()),
     GoRoute(
       path: '/search_comics',
-      builder: (_, state) =>
-          SearchComics(keyword: state.uri.queryParameters['keyword']!),
+      builder: (_, state) => SearchComics(
+        keyword: state.uri.queryParameters['keyword']!,
+        isLocal: state.uri.queryParameters['isLocal'] == 'true',
+      ),
     ),
     GoRoute(
       path: '/reader',

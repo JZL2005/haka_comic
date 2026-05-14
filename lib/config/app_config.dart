@@ -76,6 +76,9 @@ class AppConf {
   /// 搜索历史
   List<String> _searchHistory = [];
 
+  /// 是否使用本地搜索
+  bool _isLocalSearch = false;
+
   /// 窗口状态
   bool? _windowFullscreen;
   double? _windowX;
@@ -155,6 +158,7 @@ class AppConf {
         prefsWithCache.getString('primary_color') ?? 'System';
     instance._searchHistory =
         prefsWithCache.getStringList('search_history') ?? [];
+    instance._isLocalSearch = prefsWithCache.getBool('is_local_search') ?? false;
     instance._needAuth = prefsWithCache.getBool('needAuth') ?? false;
     instance._verticalListWidthRatio =
         prefsWithCache.getDouble('verticalListWidthRatio') ?? 1.0;
@@ -330,6 +334,11 @@ class AppConf {
     SharedPreferencesUtil.prefsWithCache.setStringList('search_history', value);
   }
 
+  set isLocalSearch(bool value) {
+    _isLocalSearch = value;
+    SharedPreferencesUtil.prefsWithCache.setBool('is_local_search', value);
+  }
+
   set needAuth(bool value) {
     _needAuth = value;
     SharedPreferencesUtil.prefsWithCache.setBool('needAuth', value);
@@ -399,6 +408,7 @@ class AppConf {
   String get themeMode => _themeMode;
   String get primaryColor => _primaryColor;
   List<String> get searchHistory => _searchHistory;
+  bool get isLocalSearch => _isLocalSearch;
   bool get needAuth => _needAuth;
   double get verticalListWidthRatio => _verticalListWidthRatio;
   bool get showPageNumbers => _showPageNumbers;
